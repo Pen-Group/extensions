@@ -11,6 +11,8 @@
 //About supporting you mod.
 //    --Thanks ObviousAlexC
 
+// Milkyestway added instancing
+
 //if you are looking for extension settings search up /* EXTENSION SETTINGS */ there are two of them. One being preamble options, the other being for the actual extension instance.
 
 //8.0.0 patch notes
@@ -23,6 +25,7 @@
   * Pen Layers
   * Optimizations
   * Option to disable block dropdown stuff, so ya don't crash because you can't disable that for specific blocks
+  * Instancing
 
   ? -- Changed -- ?
   ? Triangle Drawing Order
@@ -2649,13 +2652,14 @@
             {
               opcode: "renderShaderTrisFromList",
               blockType: Scratch.BlockType.COMMAND,
-              text: "draw shader triangles from list [list] using [shader]",
+              text: "draw shader triangles from list [list] using [shader] with [numInstances] instances",
               arguments: {
                 list: { type: Scratch.ArgumentType.STRING, menu: "listMenu" },
                 shader: {
                   type: Scratch.ArgumentType.STRING,
                   menu: "penPlusShaders",
                 },
+                numInstances: { type: Scratch.ArgumentType.NUMBER, defaultValue: 1 },
               },
               filter: "sprite",
             },
@@ -6111,12 +6115,12 @@
         for (let index = 0; index < array.length; index++) {
           array[index] = Scratch.Cast.toNumber(array[index]);
         }
-  
         this.penPlus3DTextures[name] = twgl.createTexture(gl, {
           target: gl.TEXTURE_3D,
           width: W,
           height: H,
           depth: D,
+          internalFormat: gl.R32F,
           wrap: gl.CLAMP_TO_EDGE,
           minMag: this.currentFilter,
           src:array
@@ -6321,7 +6325,7 @@
         });
       }
   
-      renderShaderTrisFromList({ list, shader }, util) {
+      renderShaderTrisFromList({ list, shader, numInstances }, util) {
         const { triData, listLength, successful, keys } =
           this._getTriDataFromList(list, util);
         if (!successful) return;
@@ -6367,7 +6371,7 @@
           this.programs[shader].uniformDat
         );
   
-        twgl.drawBufferInfo(gl, buffer);
+        twgl.drawBufferInfo(gl, buffer, gl.TRIANGLES, buffer.numElements, 0, numInstances);
   
         buffer.numElements = 3;
       }
